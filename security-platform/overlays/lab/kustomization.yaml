@@ -8,3 +8,7 @@ resources:
 configMapGenerator:
   - { name: security-platform-hub, files: [instance.json=hub.json] }
 generatorOptions: { disableNameSuffixHash: true }
+# Release soak (v0.4.0): the lab runs the new image first; ../../base and ../../hub follow once it has soaked (the
+# product's deploy/kubernetes is unchanged between v0.3.0 and v0.4.0, so the image is the whole difference).
+images:
+  - { name: ghcr.io/mierai/security-platform, newTag: 18f578f }

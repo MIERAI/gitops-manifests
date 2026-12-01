@@ -13,7 +13,7 @@
    "ingest-workstation": {"type": "ingest", "schedule": "*/15 * * * *", "timeout": "10m", "site": "workstation",
                           "source": {"type": "kubernetes-secret", "site": "workstation"},
                           "site_state": {"type": "kubernetes-secret", "site": "workstation", "box": "state"},
-                          "accept_control": ["exceptions", "catalog-review"],
+                          "accept_control": ["exceptions", "catalog-review", "attestations"],
                           "site_collectors": {"host": "15 0 * * *", "k8s": "45 0 * * *", "vuln-intel": "30 1 * * *",
                                               "codehost-github": "0 2 * * *", "secrets-files": "30 2 * * *",
                                               "agent-claude-code": "0 3 * * *"}},
