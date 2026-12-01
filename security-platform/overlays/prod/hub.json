@@ -67,7 +67,8 @@
     },
     "accept_control": [
      "exceptions",
-     "catalog-review"
+     "catalog-review",
+     "attestations"
     ],
     "site_collectors": {
      "host": "15 0 * * *",
