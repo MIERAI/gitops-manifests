@@ -5,7 +5,7 @@ namespace: storefront-dev
 resources: [../../base]
 patches:
   # storefront v2 step S1: dev browses through catalog (application catalog, namespace catalog-dev; its NetworkPolicy
-  # admits web of storefront-dev). staging / prod keep v1's api until S1 is promoted (web without CATALOG_URL).
+  # admits web of storefront-dev). v1's api was removed in the S1 cleanup: CATALOG_URL is the only product source.
   - target: { kind: Deployment, name: web }
     patch: |-
       - op: add
@@ -33,5 +33,3 @@ patches:
 images:
   - name: ghcr.io/mierai/storefront-web
     newTag: "ccab018"
-  - name: ghcr.io/mierai/storefront-api
-    newTag: "aff0c9f"

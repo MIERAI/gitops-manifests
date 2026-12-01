@@ -16,11 +16,10 @@ environments:
     url: http://100.90.245.89:30084   # web (NodePort, laptop)
     promotion: { from: staging, soak: 10m }
 components:                      # how it is deployed: one Argo CD Application <component>-<env> each
-  - { name: storefront, kustomize: overlays }        # overlays/<env>/kustomization.yaml (web + api)
+  - { name: storefront, kustomize: overlays }        # overlays/<env>/kustomization.yaml (web)
   - { name: storefront-worker, helm: worker }        # worker/chart + worker/values-<env>.yaml
 services:                        # released (workflow release-<name>) and promoted (its image) on its own
   - { name: web, image: ghcr.io/mierai/storefront-web, component: storefront }
-  - { name: api, image: ghcr.io/mierai/storefront-api, component: storefront }
   - { name: worker, image: ghcr.io/mierai/storefront-worker, component: storefront-worker }
 # SLOs (gitops-platform-blueprint docs/slo.md): rendered per environment into Pyrra objectives and burn-rate alerts.
 # web is what users see (its SLOs page). Whether a browsing symptom is the product backend's fault: catalog's own SLOs
@@ -71,7 +70,7 @@ slos:
 # no longer runs on the lab (platform.yaml clusters.lab.applications): no capacity target there until v2.
 capacity:
   slos: [web-availability, web-latency, order-intake]
-  workloads: [web, api]
+  workloads: [web]   # namespace-scoped: catalog runs in its own namespace (catalog/app.yaml)
   requests:
     - { weight: 65, method: GET, service: web, port: 8080, path: "/" }
     - { weight: 7, method: POST, service: web, port: 8080, path: /orders, body: '{"amount": 1{rand}}', badBody: '{"amount": 0}', badRate: 0.05 }

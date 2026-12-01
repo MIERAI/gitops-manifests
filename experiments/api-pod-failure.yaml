@@ -1,6 +1,7 @@
 hypothesis: >-
   One of the two api pods fails for 10 minutes (crash loop, a lost node). The other one serves; Kubernetes takes the
   failed pod out of the Service. Nobody should be paged — a page here would be noise.
+skip: "v1's api was removed in the S1 cleanup (storefront v2: web reads products from catalog): nothing left to inject into"
 namespace: storefront-dev
 fault:
   - apiVersion: chaos-mesh.org/v1alpha1
