@@ -5,7 +5,7 @@ namespace: storefront-staging
 resources: [../../base]
 patches:
   # storefront v2 step S1: staging browses through catalog (application catalog, namespace catalog-staging; its
-  # NetworkPolicy admits web of storefront-staging). Rollback = revert this patch: web goes back to v1's api.
+  # NetworkPolicy admits web of storefront-staging). v1's api was removed in the S1 cleanup: no fallback without it.
   - target: { kind: Deployment, name: web }
     patch: |-
       - op: add
@@ -41,5 +41,3 @@ patches:
 images:
   - name: ghcr.io/mierai/storefront-web
     newTag: "ccab018"
-  - name: ghcr.io/mierai/storefront-api
-    newTag: "b9e57e4"
