@@ -23,10 +23,13 @@ services:                        # released (workflow release-<name>) and promot
   - { name: api, image: ghcr.io/mierai/storefront-api, component: storefront }
   - { name: worker, image: ghcr.io/mierai/storefront-worker, component: storefront-worker }
 # SLOs (gitops-platform-blueprint docs/slo.md): rendered per environment into Pyrra objectives and burn-rate alerts.
-# web is what users see (its SLOs page); api's own SLOs tell whether a web symptom is api's fault.
+# web is what users see (its SLOs page). Whether a browsing symptom is the product backend's fault: catalog's own SLOs
+# (catalog/app.yaml browse-availability / browse-latency). v1's api-availability / api-latency were retired on
+# 2026-12-01: since storefront v2 step S1 every environment's web reads products from catalog (CATALOG_URL), api has
+# had no request since 2026-11-23 and its SLIs were absent (SLOMetricAbsent tickets, not an api problem).
 slos:
   - name: web-availability
-    description: The page served completely — not a 5xx, and not degraded (a page without the api's products is a
+    description: The page served completely — not a 5xx, and not degraded (a page without catalog's products is a
       200 counted result="degraded"). Blind to requests that never reach a web pod.
     objective: 99.5
     availability: { metric: http_requests_total, matchers: 'app="web", route="GET /{$}"', errors: 'result!="ok"' }
@@ -39,15 +42,6 @@ slos:
     description: The page served within 500ms.
     objective: 99
     latency: { metric: http_request_duration_seconds, matchers: 'app="web", route="GET /{$}"', threshold: "0.5" }
-  - name: api-availability
-    description: GET /products answered without a server error, as measured by api itself (a request dropped before
-      it reaches api only shows in web's upstream_requests_total).
-    objective: 99.9
-    availability: { metric: http_requests_total, matchers: 'app="api", route="GET /products"', errors: 'result!="ok"' }
-  - name: api-latency
-    description: GET /products answered within 100ms.
-    objective: 99
-    latency: { metric: http_request_duration_seconds, matchers: 'app="api", route="GET /products"', threshold: "0.1" }
   # The order pipeline (asynchronous shape: web takes orders, the worker processes them). Its SLIs are measured by
   # web asking the database every 10s, not by the worker: a worker's metrics vanish with the last worker.
   - name: order-intake
@@ -76,7 +70,7 @@ slos:
 # lab only, never 09:00-17:00: the regression). The request mix is the production one. Since 2026-11-23 storefront v1
 # no longer runs on the lab (platform.yaml clusters.lab.applications): no capacity target there until v2.
 capacity:
-  slos: [web-availability, web-latency, api-availability, api-latency, order-intake]
+  slos: [web-availability, web-latency, order-intake]
   workloads: [web, api]
   requests:
     - { weight: 65, method: GET, service: web, port: 8080, path: "/" }
