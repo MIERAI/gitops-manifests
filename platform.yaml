@@ -11,9 +11,8 @@ clusters:
     role: prod
     runtime: k3s
     applications:
-      # storefront v2 runs on the lab only (v2/app.yaml); experiment-hosts: on the lab first (slo-platform 0.1.7
-      # targets / alerts), the laptop next (with notify.routes and its Secret, infrastructure-live #47)
-      exclude: [v2, experiment-hosts]
+      # storefront v2 runs on the lab only (v2/app.yaml)
+      exclude: [v2]
       environments:
         security-platform: { exclude: [lab] }  # the laptop runs prod; the lab its own environment
         docs-consistency: { exclude: [lab] }   # prod here, lab on the lab cluster
@@ -150,3 +149,12 @@ notify:                            # prod only (the lab notifies nobody)
   page:   [{ type: webhook, url: "http://alert-speaker.alert-speaker.svc:8080/" }]   # the laptop's speakers
   ticket: [{ type: webhook, url: "http://alert-speaker.alert-speaker.svc:8080/" }]
   deadman: { url: "http://100.80.225.15:9195/watchdog", interval: 1m }   # the phone's watcher (gitops_watch)
+  # experiment-hosts' alerts also go, around the clock (the speakers keep their 21–8 quiet hours), to a silent phone
+  # notification (gitops_watch POST /alertmanager/silent) and to a file on the workstation a session watches (the
+  # exporter's POST /alert). Both URLs hold addresses: Secret monitoring/alertmanager-notify (infrastructure-live
+  # secrets notify:, applied before this is synced — Alertmanager waits for a Secret it mounts).
+  routes:
+    - applications: [experiment-hosts]
+      receivers:
+        - { type: webhook, secretKey: experimentsPhoneWebhook }
+        - { type: webhook, secretKey: experimentsFileWebhook }

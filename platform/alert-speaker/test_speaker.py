@@ -48,6 +48,10 @@ class Speaker(unittest.TestCase):
         self.assertIsNone(s.morning())   # once
         self.assertEqual(s.changes([alert("1", "firing", "api-factory-rpc-latency")], 120)["firing"], [])   # not again
 
+    def test_experiment_hosts(self):
+        c = s.changes([alert("e1", "firing", "", ns="experiment-hosts-prod", name="ExperimentPaused")], 0)
+        self.assertEqual(s.sentence(c["firing"], False), "紧急告警。实验设备生产环境。实验被暂停了。")
+
     def test_ticket_and_names(self):
         a = alert("3", "firing", "storefront-order-freshness", "ticket", "storefront-staging", "SLOMetricAbsent")
         self.assertEqual(s.sentence([a], False), "告警。商店预发布环境。订单新鲜度，服务等级指标没有数据。")

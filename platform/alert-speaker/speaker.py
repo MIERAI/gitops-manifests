@@ -34,8 +34,15 @@ PHRASES = {
     "PostgresReplicationLag": "数据库备库延迟",
     "DailyRestoreCheckFailed": "每日恢复验证失败",
     "OffsiteBackupStale": "手机上的异地备份三个小时没有成功",
+    # experiment-hosts (app.yaml alerts / targets): the owner's experiment machines
+    "ExperimentPaused": "实验被暂停了",
+    "ExperimentStuck": "实验疑似卡住，二十分钟没有进展",
+    "MachineIdle": "实验设备闲置了",
+    "MacMemoryLow": "Mac 内存告急",
+    "MacDiskLow": "Mac 磁盘空间不足",
+    "ExternalTargetDown": "集群外的监控目标失联",
 }
-APPS = {"api-factory": "API 工厂", "sample-app": "样例应用", "storefront": "商店"}
+APPS = {"api-factory": "API 工厂", "sample-app": "样例应用", "storefront": "商店", "experiment-hosts": "实验设备"}
 ENVS = {"dev": "开发环境", "staging": "预发布环境", "prod": "生产环境"}
 # SLO names (app.yaml slos, label slo = <app>-<name>) read word by word; unknown words are read as they are
 WORDS = {"web": "网页", "api": "接口", "rpc": "接口", "hello": "hello", "order": "订单", "availability": "可用性",
