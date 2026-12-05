@@ -150,3 +150,12 @@ notify:                            # prod only (the lab notifies nobody)
   page:   [{ type: webhook, url: "http://alert-speaker.alert-speaker.svc:8080/" }]   # the laptop's speakers
   ticket: [{ type: webhook, url: "http://alert-speaker.alert-speaker.svc:8080/" }]
   deadman: { url: "http://100.80.225.15:9195/watchdog", interval: 1m }   # the phone's watcher (gitops_watch)
+  # experiment-hosts' alerts also go, around the clock (the speakers keep their 21–8 quiet hours), to a silent phone
+  # notification (gitops_watch POST /alertmanager/silent) and to a file on the workstation a session watches (the
+  # exporter's POST /alert). Both URLs hold addresses: Secret monitoring/alertmanager-notify (infrastructure-live
+  # secrets notify:, applied before this is synced — Alertmanager waits for a Secret it mounts).
+  routes:
+    - applications: [experiment-hosts]
+      receivers:
+        - { type: webhook, secretKey: experimentsPhoneWebhook }
+        - { type: webhook, secretKey: experimentsFileWebhook }
