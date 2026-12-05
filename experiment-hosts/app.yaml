@@ -1,0 +1,56 @@
+# experiment-hosts: the owner's experiment machines outside Kubernetes (long AI replay / evaluation runs on a
+# workstation and a GPU box). One exporter on the workstation reports both machines (is a replay running on each
+# backend, the GPU box's GPU), the workstation's memory / swap / disk, pause files and the newest progress of the runs,
+# and a switch file for "an experiment period is on" (exp_active). The exporter and its address are private: the
+# target has no `address` here — its EndpointSlice comes from infrastructure-live (secrets external_targets).
+# Alerts are symptoms, not budgets (slo-platform app.yaml alerts); on the laptop they also go to notify.routes
+# (a silent phone notification and a file a session watches, around the clock) besides the speaker (21–8 quiet).
+name: experiment-hosts
+environments:
+  - name: prod
+components:
+  - { name: experiment-hosts, kustomize: deploy }    # deploy/prod: the dashboard (laptop Grafana)
+targets:
+  - name: mac
+    port: 9311
+    interval: 30s
+    down:
+      severity: ticket
+      for: 5m
+      # only while an experiment period was on in the last 6 h (the exporter's own metrics are absent while it is down)
+      activeWhen: 'max(last_over_time(exp_active{namespace="$namespace"}[6h])) == 1'
+alerts:
+  - name: ExperimentPaused
+    expr: 'time() - max by (dir, file) (exp_paused_file_timestamp_seconds{namespace="$namespace"}) < 1800'
+    severity: page
+    summary: "实验被暂停：{{ $labels.dir }}/{{ $labels.file }}（新的 PAUSED 文件，30 分钟内）"
+  - name: ExperimentStuck
+    expr: >-
+      max(exp_runner_processes{namespace="$namespace"}) > 0
+      and on() (time() - max(exp_last_progress_any_timestamp_seconds{namespace="$namespace"})) > 1200
+    for: 2m
+    severity: page
+    summary: "实验疑似卡住：有 runner 进程，但 20 分钟没有新的 replay.log 写入"
+  - name: MachineIdle
+    # per device: no `remedy once` aimed at its backend and no connection to its Ollama for 15 min, while the switch
+    # file names it (exp_active_device) — only during an experiment period (activeWhen)
+    expr: >-
+      max by (device) (label_replace(
+        max_over_time(exp_remedy_once_processes{namespace="$namespace"}[15m])
+        + max_over_time(exp_ollama_connections{namespace="$namespace"}[15m]),
+        "device", "$1", "backend", "(.*)")) == 0
+      and on(device) max by (device) (exp_active_device{namespace="$namespace"}) == 1
+    activeWhen: 'max(exp_active{namespace="$namespace"}) == 1'
+    for: 1m
+    severity: page
+    summary: "实验设备闲置：{{ $labels.device }} 15 分钟没有在跑的回放（实验活动期）"
+  - name: MacMemoryLow
+    expr: 'exp_mac_memory_free_percent{namespace="$namespace"} < 18'
+    for: 3m
+    severity: ticket
+    summary: "Mac 内存空闲低于 18% 已持续 3 分钟（现在 {{ $value }}%）"
+  - name: MacDiskLow
+    expr: 'exp_mac_disk_free_bytes{namespace="$namespace"} < 10 * 2^30'
+    for: 2m
+    severity: ticket
+    summary: "Mac 磁盘可用空间低于 10 GiB"
