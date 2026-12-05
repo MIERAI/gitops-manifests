@@ -11,8 +11,9 @@ clusters:
     role: prod
     runtime: k3s
     applications:
-      # storefront v2 runs on the lab only (v2/app.yaml)
-      exclude: [v2]
+      # storefront v2 runs on the lab only (v2/app.yaml); experiment-hosts: on the lab first (slo-platform 0.1.7
+      # targets / alerts), the laptop next (with notify.routes and its Secret, infrastructure-live #47)
+      exclude: [v2, experiment-hosts]
       environments:
         security-platform: { exclude: [lab] }  # the laptop runs prod; the lab its own environment
         docs-consistency: { exclude: [lab] }   # prod here, lab on the lab cluster
