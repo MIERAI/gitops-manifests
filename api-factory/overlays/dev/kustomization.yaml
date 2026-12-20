@@ -18,6 +18,6 @@ patches:
         value: { name: SEED, value: demo }
 images:
   - name: ghcr.io/mierai/api-factory
-    newTag: "4aef4fd"
+    newTag: "93601f2"
   - name: ghcr.io/mierai/api-factory-schema
-    newTag: "4aef4fd"
+    newTag: "93601f2"
